@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración | LA JUNQUERA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="admin.css">
+    <style>
+        /* Estilos de Login y Badges */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.98);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(15px);
+            transition: all 0.5s ease;
+        }
+
+        #login-overlay.login-hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .login-card {
+            text-align: center;
+            background: #1a1a1a;
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid #333;
+        }
+
+        #admin-password {
+            position: relative;
+            z-index: 10001;
+            padding: 12px;
+            width: 250px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #222;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 1rem;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            color: #f59e0b;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-badge.confirmed {
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .action-btn {
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .action-btn.confirm-btn {
+            background: #10b981;
+            color: white;
+            font-weight: 600;
+        }
+
+        .action-btn.notified {
+            background: rgba(255, 255, 255, 0.05);
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        .zone-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            background: #333;
+            color: #eee;
+        }
+
+        .zone-terrace {
+            background: #e67e22;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-overlay">
+        <div class="login-card">
+            <h2 style="color: white; margin-bottom: 0.5rem;">LA JUNQUERA</h2>
+            <p style="color: #888; margin-bottom: 1.5rem;">Acceso restringido al personal</p>
+            <input type="password" id="admin-password" placeholder="Contraseña">
+            <button id="login-btn"
+                style="padding: 10px 20px; cursor: pointer; background: white; border: none; border-radius: 8px; font-weight: 700;">Entrar
+                al Panel</button>
+        </div>
+    </div>
+
+    <header class="admin-header">
+        <div class="header-left">
+            <a href="index.html" class="back-link"><i class="fas fa-home"></i></a>
+            <h1>Gestión de Reservas</h1>
+        </div>
+        <div class="user-info">
+            <span>Admin</span>
+            <div class="avatar"><i class="fas fa-user-shield"></i></div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <div class="dashboard-controls">
+            <input type="date" id="admin-date-select">
+            <button id="refresh-btn"><i class="fas fa-sync-alt"></i> Actualizar</button>
+            <button id="clear-btn" class="danger-btn" style="background: #ef4444; color: white;"><i
+                    class="fas fa-trash"></i> Resetear Datos</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card highlight">
+                <h3>Total Reservas</h3>
+                <p id="total-count">0</p>
+            </div>
+            <div class="stat-card highlight">
+                <h3>Total Personas</h3>
+                <p id="total-people">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Mesas Altas</h3>
+                <p id="count-high">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Mesas Bajas</h3>
+                <p id="count-low">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Terraza</h3>
+                <p id="count-terrace">0</p>
+            </div>
+        </div>
+
+        <div class="reservations-list">
+            <div class="table-container">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 2px solid #333; color: #888;">
+                            <th style="padding: 10px;">Hora</th>
+                            <th>Cliente</th>
+                            <th>Pax</th>
+                            <th>Zona</th>
+                            <th>Contacto</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservations-body"></tbody>
+                </table>
+            </div>
+            <div id="no-data-message" class="hidden" style="text-align: center; padding: 2rem; color: #666;">
+                <p>No hay reservas para esta fecha.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://qnzrpkthmogyrbmxdwzv.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuenJwa3RobW9neXJibXhkd3p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDIzMjAsImV4cCI6MjA4NTExODMyMH0.QwMlHnHKNY_5wmxxg2IxzGkAwPLM2RqpG_lZvq7YoKg';
+        const PASSWORD_CONFIG = ['admin', 'junquera', '1234'];
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const loginOverlay = document.getElementById('login-overlay');
+        const passwordInput = document.getElementById('admin-password');
+        const dateInput = document.getElementById('admin-date-select');
+        const tbody = document.getElementById('reservations-body');
+
+        // --- LÓGICA DE LOGIN ---
+        function checkLogin() {
+            if (PASSWORD_CONFIG.includes(passwordInput.value.trim())) {
+                sessionStorage.setItem('admin_auth', 'true');
+                loginOverlay.classList.add('login-hide');
+                loadDashboard();
+            } else {
+                passwordInput.classList.add('shake');
+                passwordInput.value = '';
+                setTimeout(() => passwordInput.classList.remove('shake'), 500);
+            }
+        }
+
+        document.getElementById('login-btn').onclick = checkLogin;
+        passwordInput.onkeydown = (e) => { if (e.key === 'Enter') checkLogin(); };
+
+        // --- CARGAR DATOS ---
+        async function loadDashboard() {
+            const { data, error } = await supabaseClient
+                .from('reservations')
+                .select('*')
+                .eq('date', dateInput.value);
+
+            if (error) return console.error(error);
+            const res = data || [];
+            res.sort((a, b) => a.time.localeCompare(b.time));
+
+            updateStats(res);
+            renderTable(res);
+        }
+
+        function updateStats(res) {
+            document.getElementById('total-count').textContent = res.length;
+            document.getElementById('total-people').textContent = res.reduce((s, r) => s + parseInt(r.people || 0), 0);
+            document.getElementById('count-high').textContent = res.filter(r => r.zone === 'high-tables').length;
+            document.getElementById('count-low').textContent = res.filter(r => r.zone === 'low-tables').length;
+            document.getElementById('count-terrace').textContent = res.filter(r => r.zone === 'terrace').length;
+        }
+
+        function renderTable(res) {
+            tbody.innerHTML = '';
+            document.getElementById('no-data-message').classList.toggle('hidden', res.length > 0);
+
+            res.forEach(r => {
+                const isConfirmed = r.status === 'confirmed';
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = "1px solid #222";
+                tr.innerHTML = `
+                    <td style="padding: 12px;">${r.time}</td>
+                    <td><strong>${r.name}</strong></td>
+                    <td>${r.people}</td>
+                    <td><span class="zone-tag ${r.zone === 'terrace' ? 'zone-terrace' : ''}">${r.zonename || r.zone}</span></td>
+                    <td><div style="font-size: 0.85rem;">${r.phone}</div><div style="font-size: 0.7rem; color: #666;">${r.email}</div></td>
+                    <td><span class="status-badge ${r.status}">${isConfirmed ? 'Confirmada' : 'Pendiente'}</span></td>
+                    <td>
+                        ${isConfirmed ? '<button class="action-btn notified" disabled><i class="fas fa-check"></i> Enviado</button>' :
+                        `<button class="action-btn confirm-btn" onclick="confirmReservation('${r.id}', '${r.email}', '${r.name}', '${r.date}', '${r.time}')">Confirmar</button>`}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function confirmReservation(id, email, name, date, time) {
+            if (!confirm(`¿Confirmar y enviar email a ${name}?`)) return;
+
+            const { error } = await supabaseClient.from('reservations').update({ status: 'confirmed' }).eq('id', id);
+            if (error) return alert("Error en Supabase");
+
+            try {
+                // RUTA CORREGIDA A /confirmar
+                const response = await fetch('https://servidor-correos-junquera.onrender.com/confirmar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, name, date, time })
+                });
+
+                if (response.ok) {
+                    alert("¡Reserva confirmada y email enviado!");
+                } else {
+                    alert("Confirmada en tabla, pero el correo falló.");
+                }
+            } catch (err) {
+                alert("Error conectando con el servidor de correo.");
+            }
+            loadDashboard();
+        }
+
+        // --- INICIO ---
+        dateInput.value = new Date().toISOString().split('T')[0];
+        dateInput.onchange = loadDashboard;
+        document.getElementById('refresh-btn').onclick = loadDashboard;
+
+        window.onload = () => {
+            if (sessionStorage.getItem('admin_auth') === 'true') {
+                loginOverlay.classList.add('login-hide');
+                loadDashboard();
+            } else {
+                passwordInput.focus();
+            }
+        };
+    </script>
+</body>
+
+</html>

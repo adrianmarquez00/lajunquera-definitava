@@ -1,0 +1,172 @@
+/* Diseño "Elegant Slate" - Minimalismo Premium */
+
+:root {
+    --accent-gold: #e0b084;
+    --text-white: #ffffff;
+    --text-dim: #94a3b8;
+    --bg-overlay: rgba(10, 12, 14, 0.92);
+}
+
+body {
+    color: var(--text-white);
+    font-family: 'Outfit', sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* Cabecera Minimalista */
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10, 12, 14, 1), transparent);
+}
+
+.header-logo img {
+    height: 125px;
+    filter: brightness(0) invert(1);
+}
+
+.nav-back {
+    text-decoration: none;
+    color: var(--accent-gold);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.nav-back:hover {
+    border-color: var(--accent-gold);
+    letter-spacing: 3px;
+}
+
+/* Título de la Sección */
+.section-intro {
+    text-align: center;
+    padding: 60px 20px 40px;
+}
+
+.section-intro h1 {
+    font-size: 3rem;
+    font-weight: 300;
+    letter-spacing: 12px;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--text-white);
+}
+
+.section-intro .divider {
+    width: 60px;
+    height: 2px;
+    background: var(--accent-gold);
+    margin: 20px auto;
+}
+
+/* Contenedor de Productos */
+.menu-content {
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 0 30px 100px;
+}
+
+.menu-item {
+    padding: 25px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.4s ease;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+}
+
+.item-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sugerencia-label {
+    font-size: 0.6rem;
+    color: var(--accent-gold);
+    border: 1px solid var(--accent-gold);
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.item-price {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--accent-gold);
+}
+
+.item-info {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    margin-top: 8px;
+    font-weight: 300;
+    max-width: 85%;
+    line-height: 1.5;
+}
+
+/* Efectos */
+.menu-item:hover {
+    transform: translateX(10px);
+}
+
+.menu-item:hover .item-name {
+    color: var(--accent-gold);
+}
+
+/* Footer de la página */
+.menu-footer {
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    opacity: 0.4;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .section-intro h1 {
+        font-size: 2.2rem;
+        letter-spacing: 6px;
+    }
+
+    .header-logo img {
+        height: 80px;
+    }
+
+    .menu-header {
+        padding: 20px;
+    }
+
+    .item-name {
+        font-size: 1.1rem;
+    }
+
+    .item-price {
+        font-size: 1.1rem;
+    }
+}

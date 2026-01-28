@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva de Mesa | LA JUNQUERA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="reservas.css">
+</head>
+
+<body>
+
+    <header class="reservation-header">
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i></a>
+        <div class="header-content">
+            <h1>Bar La Junquera</h1>
+            <p>Bar</p>
+        </div>
+        <div class="placeholder"></div>
+    </header>
+
+    <main class="reservation-container">
+        <section class="reservation-filters">
+            <div class="filter-group">
+                <label>Personas</label>
+                <div class="custom-select short">
+                    <select id="people-select">
+                        <option value="1">1</option>
+                        <option value="2" selected>2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Fecha</label>
+                <div class="custom-input">
+                    <input type="date" id="date-select">
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label>Hora</label>
+                <div class="custom-select">
+                    <select id="time-filter">
+                        <option value="19:00" selected>19:00</option>
+                        <option value="20:00">20:00</option>
+                        <option value="21:00">21:00</option>
+                        <option value="22:00">22:00</option>
+                    </select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+    </main>
+
+    <div class="sticky-footer">
+        <button class="btn-primary" id="continue-btn">Continuar</button>
+    </div>
+
+    <div id="reservation-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Finalizar Reserva</h2>
+                <button class="close-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="user-name">Nombre Completo</label>
+                        <input type="text" id="user-name" name="Nombre" required placeholder="Tu nombre">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-phone">Teléfono Móvil</label>
+                        <input type="tel" id="user-phone" name="Telefono" required placeholder="600 000 000">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-email">Correo Electrónico</label>
+                        <input type="email" id="user-email" name="Email" required placeholder="ejemplo@correo.com">
+                    </div>
+                    <div class="summary-preview">
+                        <p>Reserva: <span id="summary-date"></span> a las <span id="summary-time"></span></p>
+                        <p>Zona: <span id="summary-zone"></span></p>
+                        <p>Personas: <span id="summary-people"></span></p>
+                    </div>
+                    <button type="submit" class="btn-primary confirm-btn">Confirmar Reserva</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-modal" class="modal-overlay hidden">
+        <div class="modal-content success-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>¡Reserva Confirmada!</h2>
+            <p>Gracias, <span id="success-name"></span>.</p>
+            <div class="confirmation-details">
+                <p>Hemos enviado los detalles de tu reserva a:</p>
+                <p class="contact-info"><i class="fas fa-mobile-alt"></i> <span id="success-phone"></span></p>
+                <p class="contact-info"><i class="fas fa-envelope"></i> <span id="success-email"></span></p>
+            </div>
+            <button class="btn-primary close-success">Volver al Inicio</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const dateInput = document.getElementById('date-select');
+        const peopleSelect = document.getElementById('people-select');
+        const continueBtn = document.getElementById('continue-btn');
+
+        // --- CONFIGURATION ---
+        const ZONE_CAPACITY = { 'high-tables': 12, 'low-tables': 20, 'terrace': 45 };
+        const SUPABASE_URL = 'https://qnzrpkthmogyrbmxdwzv.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuenJwa3RobW9neXJibXhkd3p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDIzMjAsImV4cCI6MjA4NTExODMyMH0.QwMlHnHKNY_5wmxxg2IxzGkAwPLM2RqpG_lZvq7YoKg';
+
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function getReservations() {
+            return JSON.parse(localStorage.getItem('junquera_reservations')) || [];
+        }
+
+        async function saveReservation(reservation) {
+            // Backup Local
+            const bookings = getReservations();
+            bookings.push(reservation);
+            localStorage.setItem('junquera_reservations', JSON.stringify(bookings));
+
+            // Supabase (Arreglado nombre zonename)
+            try {
+                const { error } = await supabaseClient
+                    .from('reservations')
+                    .insert([{
+                        date: reservation.date,
+                        time: reservation.time,
+                        zone: reservation.zone,
+                        people: reservation.people,
+                        name: reservation.name,
+                        phone: reservation.phone,
+                        email: reservation.email,
+                        status: 'pending',
+                        zonename: reservation.zoneName // Coincide con tu tabla
+                    }]);
+                if (error) throw error;
+            } catch (err) {
+                console.error('Error Supabase:', err.message);
+            }
+        }
+
+        function isSlotAvailable(date, time, zoneId) {
+            const bookings = getReservations();
+            const count = bookings.filter(r => r.date === date && r.time === time && r.zone === zoneId).length;
+            return count < ZONE_CAPACITY[zoneId];
+        }
+
+        const allSlots = ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+        const weekdayActive = ['19:00', '19:30', '20:00', '20:30', '21:00'];
+        const weekendActive = allSlots;
+
+        const sectionsData = [
+            { id: 'high-tables', title: 'INTERIOR MESAS ALTAS' },
+            { id: 'low-tables', title: 'INTERIOR MESAS BAJAS' },
+            { id: 'terrace', title: 'TERRAZA' }
+        ];
+
+        let selectedSlot = null;
+
+        function renderSlots() {
+            document.querySelectorAll('.time-slots-section, .closed-message').forEach(el => el.remove());
+            const dateVal = dateInput.value;
+            const day = new Date(dateVal).getDay();
+
+            if (day === 1 || day === 2) {
+                const msg = document.createElement('div');
+                msg.className = 'closed-message';
+                msg.innerHTML = '<i class="fas fa-store-slash"></i><p>Cerramos lunes y martes.</p>';
+                document.querySelector('.reservation-filters').after(msg);
+                return;
+            }
+
+            const currentActiveSlots = (day >= 3 && day <= 5) ? weekdayActive : weekendActive;
+
+            sectionsData.forEach(section => {
+                const sectionEl = document.createElement('section');
+                sectionEl.className = 'time-slots-section';
+                const gridContent = allSlots.map(time => {
+                    const isActive = currentActiveSlots.includes(time);
+                    if (!isActive) return '<div class="empty-slot"></div>';
+                    if (isSlotAvailable(dateVal, time, section.id)) {
+                        return `<button class="time-slot" data-time="${time}" data-zone="${section.id}">${time}</button>`;
+                    } else {
+                        return `<button class="time-slot full" disabled><span class="cross-time">${time}</span><span class="label-full">COMPLETO</span></button>`;
+                    }
+                }).join('');
+
+                sectionEl.innerHTML = `<h3>${section.title}</h3><div class="slots-grid">${gridContent}</div>`;
+                document.querySelector('main').appendChild(sectionEl);
+            });
+            attachSlotListeners();
+        }
+
+        function attachSlotListeners() {
+            document.querySelectorAll('.time-slot:not(.full)').forEach(slot => {
+                slot.onclick = () => {
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                    slot.classList.add('selected');
+                    selectedSlot = {
+                        time: slot.dataset.time,
+                        zone: slot.dataset.zone,
+                        zoneName: sectionsData.find(s => s.id === slot.dataset.zone).title,
+                        date: dateInput.value
+                    };
+                };
+            });
+        }
+
+        const modal = document.getElementById('reservation-modal');
+        const contactForm = document.getElementById('contact-form');
+
+        continueBtn.onclick = () => {
+            if (!selectedSlot) return alert("Selecciona una hora.");
+            document.getElementById('summary-date').textContent = selectedSlot.date;
+            document.getElementById('summary-time').textContent = selectedSlot.time;
+            document.getElementById('summary-zone').textContent = selectedSlot.zoneName;
+            document.getElementById('summary-people').textContent = peopleSelect.value;
+            modal.classList.remove('hidden');
+        };
+
+        document.querySelector('.close-modal').onclick = () => modal.classList.add('hidden');
+
+        contactForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.querySelector('.confirm-btn');
+            btn.textContent = "Enviando...";
+            btn.disabled = true;
+
+            const name = document.getElementById('user-name').value;
+            const phone = document.getElementById('user-phone').value;
+            const email = document.getElementById('user-email').value;
+
+            const newRes = {
+                name, phone, email,
+                people: peopleSelect.value,
+                ...selectedSlot
+            };
+
+            await saveReservation(newRes);
+
+            modal.classList.add('hidden');
+            document.getElementById('success-name').textContent = name;
+            document.getElementById('success-phone').textContent = phone;
+            document.getElementById('success-email').textContent = email;
+            document.getElementById('success-modal').classList.remove('hidden');
+        };
+
+        document.querySelector('.close-success').onclick = () => location.reload();
+
+        dateInput.value = new Date().toISOString().split('T')[0];
+        dateInput.onchange = renderSlots;
+        renderSlots();
+    </script>
+</body>
+
+</html>

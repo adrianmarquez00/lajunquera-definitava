@@ -1,0 +1,33 @@
+﻿        clearBtn.addEventListener('click', async () => {
+            if (confirm('ATENCIÓN: Esto borrará TODAS las reservas. ¿Estás seguro?')) {
+                if (USE_SUPABASE && supabaseClient) {
+                    try {
+                        const { error } = await supabaseClient
+                            .from('reservations')
+                            .delete()
+                            .neq('id', 0);
+                        
+                        if (error) {
+                            console.error('Error:', error);
+                            alert('Error al borrar las reservas.');
+                        } else {
+                            localStorage.removeItem('junquera_reservations');
+                            alert('✅ Todas las reservas eliminadas.');
+                            loadDashboard();
+                        }
+                    } catch (err) {
+                        console.error('Error:', err);
+                        alert('Error al conectar con la base de datos.');
+                    }
+                } else {
+                    localStorage.removeItem('junquera_reservations');
+                    alert('✅ Reservas locales borradas.');
+                    loadDashboard();
+                }
+            }
+        });
+
+    </script>
+</body>
+
+</html>

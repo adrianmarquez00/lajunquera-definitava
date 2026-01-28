@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración | LA JUNQUERA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="admin.css">
+    <style>
+        /* Extra styles for new features */
+
+        /* Login Modal */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.98);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(15px);
+            transition: all 0.5s ease;
+        }
+
+        #login-overlay.login-hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: #1a1a1a;
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid rgba(198, 168, 124, 0.2);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8), 0 0 15px rgba(198, 168, 124, 0.1);
+        }
+
+        .login-card h2 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .login-card p {
+            color: #888;
+            margin-bottom: 2.5rem;
+            font-size: 0.95rem;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #252525;
+            border: 1px solid #333;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .login-card input:focus {
+            border-color: #c6a87c;
+            box-shadow: 0 0 0 2px rgba(198, 168, 124, 0.2);
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #c6a87c;
+            color: #000;
+            border: none;
+            font-weight: 700;
+            transition: transform 0.2s;
+        }
+
+        .login-card button:hover {
+            background: #d4b589;
+            transform: translateY(-2px);
+        }
+
+        /* Stats Grid Update */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #1e1e1e;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-card.highlight {
+            border-color: rgba(198, 168, 124, 0.4);
+            background: linear-gradient(145deg, #1e1e1e, #25221b);
+        }
+
+        .stat-card.highlight p {
+            color: #c6a87c;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay">
+        <div class="login-card">
+            <h2>LA JUNQUERA</h2>
+            <p>Acceso restringido al personal</p>
+            <input type="password" id="admin-password" placeholder="Contraseña">
+            <button id="login-btn">Entrar al Panel</button>
+        </div>
+    </div>
+
+    <header class="admin-header">
+        <div class="header-left">
+            <a href="index.html" class="back-link"><i class="fas fa-home"></i></a>
+            <h1>Gestión de Reservas</h1>
+        </div>
+        <div class="user-info">
+            <span>Admin</span>
+            <div class="avatar"><i class="fas fa-user-shield"></i></div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- Controls -->
+        <div class="dashboard-controls">
+            <input type="date" id="admin-date-select">
+            <button id="refresh-btn"><i class="fas fa-sync-alt"></i> Actualizar</button>
+            <button id="clear-btn" class="danger-btn"><i class="fas fa-trash"></i> Resetear Datos</button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card highlight">
+                <h3>Total Reservas</h3>
+                <p id="total-count">0</p>
+            </div>
+            <div class="stat-card highlight">
+                <h3>Total Personas</h3>
+                <p id="total-people">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Mesas Altas</h3>
+                <p id="count-high">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Mesas Bajas</h3>
+                <p id="count-low">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Terraza</h3>
+                <p id="count-terrace">0</p>
+            </div>
+        </div>
+
+        <!-- Reservations List -->
+        <div class="reservations-list">
+            <h2>Listado de Reservas</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Cliente</th>
+                            <th>Pax</th>
+                            <th>Zona</th>
+                            <th>Contacto</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reservations-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="no-data-message" class="hidden">
+                <i class="far fa-calendar-times"
+                    style="font-size: 2rem; color: #444; margin-bottom: 1rem; display: block;"></i>
+                <p>No hay reservas para esta fecha.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Supabase SDK (Optional use) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        // --- CONSTANTS & CONFIG ---
+        // INSTRUCCIONES: Para activar la sincronización en la nube (necesario para ver reservas desde casa),
+        // 1. Crea una cuenta gratuita en Supabase.com
+        // 2. Crea un proyecto nuevo.
+        // 3. Crea una tabla llamada 'reservations' (con las columnas: data metadata JSON por simplicidad, o columnas específicas).
+        // 4. Copia la URL y la ANON KEY aquí abajo y cambia USE_SUPABASE a true.
+
+
+        const USE_SUPABASE = true;
+        const SUPABASE_URL = 'https://qnzrpkthmogyrbmxdwzv.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFuenJwa3RobW9neXJibXhkd3p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1NDIzMjAsImV4cCI6MjA4NTExODMyMH0.QwMlHnHKNY_5wmxxg2IxzGkAwPLM2RqpG_lZvq7YoKg';
+
+        const PASSWORD_CONFIG = ['admin', 'junquera', '1234']; // Contraseñas permitidas
+
+        // --- DOM ELEMENTS ---
+        const loginOverlay = document.getElementById('login-overlay');
+        const loginBtn = document.getElementById('login-btn');
+        const passwordInput = document.getElementById('admin-password');
+
+        const dateInput = document.getElementById('admin-date-select');
+        const tbody = document.getElementById('reservations-body');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const noDataMsg = document.getElementById('no-data-message');
+
+        // Stats Elements
+        const stats = {
+            total: document.getElementById('total-count'),
+            people: document.getElementById('total-people'),
+            high: document.getElementById('count-high'),
+            low: document.getElementById('count-low'),
+            terrace: document.getElementById('count-terrace')
+        };
+
+        // --- AUTHENTICATION ---
+        function checkLogin() {
+            const input = passwordInput.value.trim();
+            if (PASSWORD_CONFIG.includes(input)) {
+                // Success
+                sessionStorage.setItem('admin_auth', 'true');
+                loginOverlay.classList.add('login-hide');
+                loadDashboard();
+            } else {
+                // Fail
+                passwordInput.style.borderColor = '#ff4444';
+                passwordInput.classList.add('shake'); // Add animation class if you have one, or just standard UI
+                setTimeout(() => passwordInput.style.borderColor = '#333', 500);
+            }
+        }
+
+        loginBtn.addEventListener('click', checkLogin);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkLogin();
+        });
+
+        // Check active session
+        if (sessionStorage.getItem('admin_auth') === 'true') {
+            loginOverlay.classList.add('login-hide');
+            // Init Dashboard
+            // Set date to today
+            dateInput.value = new Date().toISOString().split('T')[0];
+            loadDashboard();
+        } else {
+            // Set date to today anyway
+            dateInput.value = new Date().toISOString().split('T')[0];
+        }
+
+
+        // --- DATA LAYER ---
+        let supabaseClient = null;
+        if (USE_SUPABASE && typeof window.supabase !== 'undefined') {
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('✅ Supabase conectado correctamente en admin');
+            } catch (err) {
+                console.error('Error al inicializar Supabase:', err);
+                supabaseClient = null;
+            }
+        } else if (USE_SUPABASE) {
+            console.warn('⚠️ SDK de Supabase no disponible. Usando almacenamiento local.');
+        }
+
+        async function fetchReservations() {
+            if (USE_SUPABASE && supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('reservations')
+                        .select('*');
+                    if (error) throw error;
+                    return data || [];
+                } catch (err) {
+                    console.error("Supabase Error:", err);
+                    console.warn("⚠️ No se pudo conectar con Supabase. Usando localStorage como respaldo.");
+                    // Fallback to localStorage
+                    return JSON.parse(localStorage.getItem('junquera_reservations')) || [];
+                }
+            } else {
+                // LocalStorage Fallback
+                return JSON.parse(localStorage.getItem('junquera_reservations')) || [];
+            }
+        }
+
+        // --- DASHBOARD LOGIC ---
+        async function loadDashboard() {
+            // Show loading state implicitly or explicitly
+            const selectedDate = dateInput.value;
+            const allReservations = await fetchReservations();
+
+            // Filter
+            const targetReservations = allReservations.filter(r => r.date === selectedDate);
+
+            // Sort by time
+            targetReservations.sort((a, b) => a.time.localeCompare(b.time));
+
+            updateStats(targetReservations);
+            renderTable(targetReservations);
+        }
+
+        function updateStats(reservations) {
+            // Totals
+            stats.total.textContent = reservations.length;
+            const totalPeople = reservations.reduce((sum, r) => sum + parseInt(r.people || 0), 0);
+            stats.people.textContent = totalPeople;
+
+            // Zones
+            const countZone = (id) => reservations.filter(r => r.zone === id).length;
+            stats.high.textContent = countZone('high-tables');
+            stats.low.textContent = countZone('low-tables');
+            stats.terrace.textContent = countZone('terrace');
+        }
+
+        function renderTable(reservations) {
+            tbody.innerHTML = '';
+
+            if (reservations.length === 0) {
+                noDataMsg.style.display = 'block';
+                return;
+            }
+            noDataMsg.style.display = 'none';
+
+            reservations.forEach(r => {
+                const tr = document.createElement('tr');
+
+                // Get nice zone Name
+                let zoneName = r.zoneName || r.zone;
+                let zoneClass = 'zone-tag';
+                if (r.zone === 'terrace') zoneClass += ' zone-terrace';
+
+                // Status Logic
+                const currentStatus = r.status || 'confirmed';
+                let statusBadge = '<span class="status-badge active">● Confirmada</span>';
+                let actionBtn = `<button class="action-btn disabled" disabled><i class="fas fa-check-double"></i> Notificada</button>`;
+
+                if (currentStatus === 'pending') {
+                    statusBadge = '<span class="status-badge pending">● Pendiente</span>';
+                    // Careful with quotes in onclick
+                    actionBtn = `<button class="action-btn confirm-btn" onclick="confirmReservation('${r.id || r.timestamp}', '${r.email}', '${r.name}', '${r.date}', '${r.time}')">
+                                    <i class="fas fa-check"></i> Confirmar
+                                 </button>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="time-cell"><span>${r.time}</span></td>
+                    <td class="name-cell"><strong>${r.name}</strong></td>
+                    <td class="pax-cell"><i class="fas fa-user-friends"></i> ${r.people}</td>
+                    <td><span class="${zoneClass}">${zoneName}</span></td>
+                    <td class="contact-cell">
+                        <div class="phone"><i class="fas fa-phone"></i> ${r.phone}</div>
+                        <div class="email">${r.email}</div>
+                    </td>
+                    <td>${statusBadge}</td>
+                    <td>${actionBtn}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function confirmReservation(id, email, name, date, time) {
+            if (!confirm(`¿Confirmar reserva de ${name}? Se abrirá tu gestor de correo.`)) return;
+
+            // 1. Update Status in DB (or Local)
+            if (USE_SUPABASE && supabaseClient) {
+                await supabaseClient
+                    .from('reservations')
+                    .update({ status: 'confirmed' })
+                    .eq('email', email)
+                    .eq('date', date)
+                    .eq('time', time);
+            } else {
+                // Local Update
+                const bookings = JSON.parse(localStorage.getItem('junquera_reservations')) || [];
+                const idx = bookings.findIndex(b => (b.id == id || b.timestamp == id));
+                if (idx >= 0) {
+                    bookings[idx].status = 'confirmed';
+                    localStorage.setItem('junquera_reservations', JSON.stringify(bookings));
+                }
+            }
+
+            // 2. Open Mail Client (Mailto)
+            const subject = encodeURIComponent(`Confirmación Reserva La Junquera - ${date}`);
+            const body = encodeURIComponent(
+                `Hola ${name},
+
+Confirmamos su reserva en Bar La Junquera.
+
+📅 Fecha: ${date}
+🕒 Hora: ${time}
+📍 Zona: La Junquera
+
+¡Les esperamos!
+Un saludo.`
+            );
+
+            window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+
+            // Refresh UI
+            setTimeout(loadDashboard, 1000);
+        }
+
+        // --- LISTENERS ---
+        dateInput.addEventListener('change', loadDashboard);
+        refreshBtn.addEventListener('click', () => {
+            const icon = refreshBtn.querySelector('i');
+            icon.style.transform = 'rotate(180deg)';
+            setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+            loadDashboard();
+        });
+
+
+        clearBtn.addEventListener('click', async () => {
+            if (confirm(\"ATENCIÓN: Esto borrará TODAS las reservas. ¿Estás seguro?\")) {
+                if (USE_SUPABASE && supabaseClient) {
+                    try {
+                        // Delete all records from Supabase
+                        const { error } = await supabaseClient
+                            .from('reservations')
+                            .delete()
+                            .neq('id', 0); // This will delete all rows (workaround for "delete all")
+
+                        if (error) {
+                            console.error('Error al borrar reservas:', error);
+                            alert('Error al borrar las reservas de la base de datos.');
+                        } else {
+                            // Also clear localStorage
+                            localStorage.removeItem('junquera_reservations');
+                            alert('✅ Todas las reservas han sido eliminadas correctamente.');
+                            loadDashboard();
+                        }
+                    } catch (err) {
+                        console.error('Error:', err);
+                        alert('Error al conectar con la base de datos.');
+                    }
+                } else {
+                    // LocalStorage only
+                    localStorage.removeItem('junquera_reservations');
+                    alert('✅ Reservas locales borradas.');
+                    loadDashboard();
+                }
+        }
+        });
+
+
+    </script>
+</body>
+
+</html>
